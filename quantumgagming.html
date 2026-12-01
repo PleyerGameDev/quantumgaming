@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quantum Uncertainty</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <style>
+    body {
+      background-color: #FFFFFF;
+      color: #111827;
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .font-mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .demo-panel { display: none; }
+    .demo-panel.active { display: block; }
+
+    /* Minimal Range Slider */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 999px;
+      background: #E5E7EB;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 20px;
+      width: 20px;
+      border-radius: 50%;
+      background: #111827;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+      margin-top: -7px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-white text-gray-900">
+
+  <!-- TOP TAB SWITCHER -->
+  <header class="border-b border-gray-200">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <div class="font-semibold text-base sm:text-lg tracking-tight">
+        Quantum Uncertainty
+      </div>
+
+      <nav aria-label="Demos" class="flex items-center gap-1.5">
+        <button onclick="switchTab(0)" id="nav-0" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium bg-gray-900 text-white">
+          1. 5 Boxes
+        </button>
+        <button onclick="switchTab(1)" id="nav-1" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium text-gray-500 hover:text-gray-900 hover:bg-gray-100">
+          2. Wave vs. Particle
+        </button>
+        <button onclick="switchTab(2)" id="nav-2" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium text-gray-500 hover:text-gray-900 hover:bg-gray-100">
+          3. Spinning Coin
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- MAIN STAGE -->
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12 flex flex-col justify-center">
+
+    <!-- ===================================================================
+         DEMO 1: 5 BOXES (SUPERPOSITION & COLLAPSE)
+         =================================================================== -->
+    <section id="panel-0" class="demo-panel active space-y-8">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <h1 class="text-2xl font-semibold tracking-tight">5 Boxes</h1>
+
+        <div class="flex items-center gap-3 font-mono text-xs sm:text-sm">
+            Attempts: <strong id="box-attempts">0</strong>
+            Found: <strong id="box-found" class="text-teal-700">0</strong> (<span id="box-rate">0%</span>)
+          <button onclick="resetBoxes()" class="px-4 py-1.5 rounded-lg font-sans font-medium bg-gray-900 text-white hover:bg-gray-800">
+            Reset
+          </button>
+        </div>
+      </div>
+
+      <!-- 5 Interactive Boxes -->
+      <div id="boxes-grid" class="grid grid-cols-2 sm:grid-cols-5 gap-4">
+        <!-- Rendered by JS -->
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         DEMO 2: WAVE VS. PARTICLE (HEISENBERG UNCERTAINTY)
+         =================================================================== -->
+    <section id="panel-1" class="demo-panel space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <h1 class="text-2xl font-semibold tracking-tight">Wave vs. Particle</h1>
+
+        <div class="flex items-center gap-3 font-mono text-xs sm:text-sm">
+            Δx: <strong id="readout-dx" class="text-gray-900">50%</strong>
+            Δp: <strong id="readout-dp" class="text-gray-900">50%</strong>
+        </div>
+      </div>
+
+      <!-- Canvas -->
+      <div class="w-full h-72 sm:h-80 border border-gray-200 rounded-2xl overflow-hidden bg-white">
+        <canvas id="waveCanvas" class="w-full h-full block"></canvas>
+      </div>
+
+      <!-- Two Sliders -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-2">
+        <div class="p-4 border border-gray-200 rounded-xl space-y-2">
+          <div class="flex justify-between text-sm font-medium">
+            <label for="slider-dx">Position Precision (Δx)</label>
+            <span id="label-dx" class="font-mono text-xs text-gray-500">50%</span>
+          </div>
+          <input id="slider-dx" type="range" min="10" max="95" value="50" class="w-full" oninput="updateWaveSliders()" />
+        </div>
+
+        <div class="p-4 border border-gray-200 rounded-xl space-y-2">
+          <div class="flex justify-between text-sm font-medium">
+            <label for="slider-h">Scale (h)</label>
+            <span id="label-h" class="font-mono text-xs text-gray-500">Wave</span>
+          </div>
+          <input id="slider-h" type="range" min="0" max="100" value="90" class="w-full" oninput="updateWaveSliders()" />
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         DEMO 3: SPINNING COIN (BORN'S RULE)
+         =================================================================== -->
+    <section id="panel-2" class="demo-panel space-y-8">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <h1 class="text-2xl font-semibold tracking-tight">Spinning Coin</h1>
+
+        <div class="flex items-center gap-3 font-mono text-xs sm:text-sm">
+            Flips: <strong id="coin-total">0</strong>
+          <button onclick="resetCoin()" class="px-4 py-1.5 rounded-lg font-sans font-medium border border-gray-200 text-gray-600 hover:text-gray-900 hover:bg-gray-50">
+            Reset
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-12 gap-6 items-center">
+        <!-- Left: Coin & Buttons -->
+        <div class="sm:col-span-5 border border-gray-200 rounded-2xl p-6 flex flex-col items-center space-y-6">
+          <div id="coin-disc" class="coin-spinning w-36 h-36 rounded-full border-4 border-gray-900 flex flex-col items-center justify-center">
+            <span id="coin-face" class="text-3xl font-bold tracking-tight">H | T</span>
+            <span id="coin-sub" class="font-mono text-xs text-gray-500 mt-1">SPINNING</span>
+          </div>
+
+          <div class="flex flex-wrap justify-center gap-2 w-full">
+            <button onclick="measureCoin1x()" class="px-4 py-2.5 rounded-xl text-sm font-medium bg-gray-900 text-white hover:bg-gray-900">
+              Measure (1x)
+            </button>
+            <button onclick="runCoin100x()" class="px-4 py-2.5 rounded-xl text-sm font-medium bg-gray-900 text-white hover:bg-gray-800">
+              Run 100x
+            </button>
+          </div>
+        </div>
+
+        <!-- Right: Slider & Two-Bar Chart -->
+        <div class="sm:col-span-7 border border-gray-200 rounded-2xl p-6 space-y-6">
+          <!-- Heads Odds Slider -->
+          <div class="space-y-2">
+            <div class="flex justify-between text-sm font-medium">
+              <label for="slider-odds">Heads Odds</label>
+              <span id="odds-readout" class="font-mono text-xs text-gray-600">50% H / 50% T</span>
+            </div>
+            <input id="slider-odds" type="range" min="10" max="90" value="50" class="w-full" oninput="updateCoinOdds()" />
+          </div>
+
+          <!-- Two-Bar Chart -->
+          <div class="space-y-5 pt-4 border-t border-gray-200">
+            <!-- Heads Bar -->
+            <div class="space-y-2">
+              <div class="flex justify-between text-sm">
+                <span class="font-semibold text-gray-900">Heads (<span id="count-h">0</span>)</span>
+                <span id="pct-h" class="font-mono font-semibold text-gray-900">0.0%</span>
+              </div>
+              <div class="w-full h-6 bg-gray-100 rounded-lg overflow-hidden">
+                <div id="bar-h" class="h-full bg-gray-900 transition-all duration-200" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <!-- Tails Bar -->
+            <div class="space-y-2">
+              <div class="flex justify-between text-sm">
+                <span class="font-semibold text-amber-700">Tails (<span id="count-t">0</span>)</span>
+                <span id="pct-t" class="font-mono font-semibold text-amber-700">0.0%</span>
+              </div>
+              <div class="w-full h-6 bg-gray-100 rounded-lg overflow-hidden">
+                <div id="bar-t" class="h-full bg-amber-600 transition-all duration-200" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // TAB SWITCHING & ARROW KEYS
+    // =========================================================================
+    let currentTab = 0;
+
+    function switchTab(idx) {
+      if (idx < 0 || idx > 2) return;
+      currentTab = idx;
+
+      for (let i = 0; i < 3; i++) {
+        const panel = document.getElementById(`panel-${i}`);
+        const nav = document.getElementById(`nav-${i}`);
+        if (i === idx) {
+          panel.classList.add('active');
+          nav.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium bg-gray-900 text-white';
+        } else {
+          panel.classList.remove('active');
+          nav.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium text-gray-500 hover:text-gray-900 hover:bg-gray-100';
+        }
+      }
+
+      if (idx === 1) resizeWaveCanvas();
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') switchTab(currentTab + 1);
+      if (e.key === 'ArrowLeft') switchTab(currentTab - 1);
+    });
+
+    // =========================================================================
+    // DEMO 1: 5 BOXES (SUPERPOSITION & COLLAPSE)
+    // =========================================================================
+    let hiddenBoxIndex = Math.floor(Math.random() * 5);
+    let boxCollapsed = false;
+    let selectedBoxIndex = -1;
+    let boxAttempts = 0;
+    let boxFound = 0;
+
+    function renderBoxes() {
+      const grid = document.getElementById('boxes-grid');
+      grid.innerHTML = '';
+
+      for (let i = 0; i < 5; i++) {
+        const btn = document.createElement('button');
+        btn.onclick = () => selectBox(i);
+        btn.style.animationDelay = `${i * 0.25}s`;
+
+        if (!boxCollapsed) {
+          // Superposition State (20% probability wave in each box)
+          btn.className = 'box-superposition h-48 sm:h-56 rounded-2xl border-2 border-gray-200 hover:border-gray-900 bg-white flex flex-col items-center justify-center gap-3 transition-colors cursor-pointer';
+          btn.innerHTML = `
+            <span class="font-mono text-xs text-gray-400">BOX ${i + 1}</span>
+            <svg class="w-12 h-6 text-teal-700" viewBox="0 0 60 24" fill="none">
+              <path d="M2 12 Q 16 2, 30 12 T 58 12" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
+            <span class="font-mono text-lg font-semibold text-gray-900">20%</span>
+          `;
+        } else {
+          // Collapsed State
+          const isParticleHere = (i === hiddenBoxIndex);
+          const isPicked = (i === selectedBoxIndex);
+
+          if (isParticleHere) {
+            btn.className = `h-48 sm:h-56 rounded-2xl border-2 ${isPicked ? 'border-teal-700 bg-teal-50' : 'border-gray-300 bg-gray-50'} flex flex-col items-center justify-center gap-3`;
+            btn.innerHTML = `
+              <span class="font-mono text-xs text-gray-500">BOX ${i + 1}</span>
+              <div class="w-8 h-8 rounded-full bg-teal-700"></div>
+              <span class="font-mono text-sm font-semibold text-teal-800">${isPicked ? 'FOUND (100%)' : 'PARTICLE (100%)'}</span>
+            `;
+          } else {
+            btn.className = `h-48 sm:h-56 rounded-2xl border ${isPicked ? 'border-amber-500 bg-amber-50/50' : 'border-gray-200 bg-white'} flex flex-col items-center justify-center gap-3 opacity-65`;
+            btn.innerHTML = `
+              <span class="font-mono text-xs text-gray-400">BOX ${i + 1}</span>
+              <span class="font-mono text-2xl text-gray-300">—</span>
+              <span class="font-mono text-xs text-gray-400">EMPTY (0%)</span>
+            `;
+          }
+        }
+
+        grid.appendChild(btn);
+      }
+    }
+
+    function selectBox(idx) {
+      if (boxCollapsed) return;
+      boxCollapsed = true;
+      selectedBoxIndex = idx;
+      boxAttempts++;
+      if (idx === hiddenBoxIndex) {
+        boxFound++;
+      }
+
+      document.getElementById('box-attempts').textContent = boxAttempts;
+      document.getElementById('box-found').textContent = boxFound;
+      const rate = Math.round((boxFound / boxAttempts) * 100);
+      document.getElementById('box-rate').textContent = `${rate}%`;
+
+      renderBoxes();
+    }
+
+    function resetBoxes() {
+      hiddenBoxIndex = Math.floor(Math.random() * 5);
+      boxCollapsed = false;
+      selectedBoxIndex = -1;
+      renderBoxes();
+    }
+
+    // =========================================================================
+    // DEMO 2: WAVE VS. PARTICLE (HEISENBERG UNCERTAINTY)
+    // =========================================================================
+    const waveCanvas = document.getElementById('waveCanvas');
+    const wCtx = waveCanvas.getContext('2d');
+    let dxPrecision = 50;
+    let planckScale = 90;
+    let animPhase = 0;
+
+    function resizeWaveCanvas() {
+      if (!waveCanvas || !waveCanvas.parentElement) return;
+      const rect = waveCanvas.parentElement.getBoundingClientRect();
+      waveCanvas.width = Math.max(280, rect.width);
+      waveCanvas.height = Math.max(200, rect.height);
+    }
+
+    function updateWaveSliders() {
+      dxPrecision = parseInt(document.getElementById('slider-dx').value, 10);
+      planckScale = parseInt(document.getElementById('slider-h').value, 10);
+
+      const dxSpread = 100 - dxPrecision;
+      const dpSpread = planckScale < 12 ? 0 : Math.max(5, Math.round((dxPrecision / 100) * (planckScale / 100) * 100));
+
+      document.getElementById('label-dx').textContent = `${dxPrecision}%`;
+      document.getElementById('label-h').textContent = planckScale < 12 ? 'Particle' : 'Wave';
+
+      document.getElementById('readout-dx').textContent = planckScale < 12 ? '0%' : `${dxSpread}%`;
+      document.getElementById('readout-dp').textContent = planckScale < 12 ? '0%' : `${dpSpread}%`;
+    }
+
+    function drawWaveCanvas() {
+      if (currentTab === 1 && waveCanvas.width > 0) {
+        const w = waveCanvas.width;
+        const h = waveCanvas.height;
+        wCtx.clearRect(0, 0, w, h);
+
+        const midY = h * 0.62;
+        const cx = w * 0.5;
+
+        // Horizontal axis
+        wCtx.strokeStyle = '#E5E7EB';
+        wCtx.lineWidth = 1.5;
+        wCtx.beginPath();
+        wCtx.moveTo(24, midY);
+        wCtx.lineTo(w - 24, midY);
+        wCtx.stroke();
+
+        // Minimal corner labels
+        wCtx.fillStyle = '#6B7280';
+        wCtx.font = '12px "JetBrains Mono", monospace';
+        wCtx.fillText('POSITION (Δx)', 20, 26);
+        wCtx.fillText('MOMENTUM SPREAD (Δp)', 20, h - 18);
+
+        if (planckScale < 12) {
+          // Classical Particle
+          const ballX = cx + Math.sin(animPhase * 1.4) * (w * 0.25);
+          wCtx.fillStyle = '#111827';
+          wCtx.beginPath();
+          wCtx.arc(ballX, midY, 14, 0, Math.PI * 2);
+          wCtx.fill();
+
+          const dir = Math.cos(animPhase * 1.4) >= 0 ? 1 : -1;
+          drawSimpleArrow(wCtx, ballX, midY - 28, ballX + dir * 50, midY - 28, '#0F766E');
+        } else {
+          // Quantum Wave Packet
+          const sigma = Math.max(10, (105 - dxPrecision) * 1.5);
+          const freq = 0.05 + (dxPrecision / 100) * 0.24;
+
+          wCtx.beginPath();
+          for (let x = 24; x <= w - 24; x += 2) {
+            const d = x - cx;
+            const env = Math.exp(-(d * d) / (2 * sigma * sigma));
+            const y = midY - Math.cos(d * freq - animPhase * 4.5) * env * (h * 0.42);
+            if (x === 24) wCtx.moveTo(x, y);
+            else wCtx.lineTo(x, y);
+          }
+          wCtx.strokeStyle = '#0F766E';
+          wCtx.lineWidth = 2.5;
+          wCtx.stroke();
+
+          // Momentum fan arrows
+          const spread = (dxPrecision / 100) * (planckScale / 100);
+          const count = 7;
+          const maxFan = 24 + spread * (w * 0.36);
+          for (let i = 0; i < count; i++) {
+            const t = (i / (count - 1)) * 2 - 1;
+            drawSimpleArrow(wCtx, cx, h - 42, cx + t * maxFan, h - 42, '#D97706');
+          }
+        }
+
+        animPhase += 0.03;
+      }
+      requestAnimationFrame(drawWaveCanvas);
+    }
+
+    function drawSimpleArrow(ctx, x1, y1, x2, y2, color) {
+      if (Math.abs(x2 - x1) < 4) return;
+      const head = 6;
+      const ang = Math.atan2(y2 - y1, x2 - x1);
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - head * Math.cos(ang - Math.PI / 6), y2 - head * Math.sin(ang - Math.PI / 6));
+      ctx.lineTo(x2 - head * Math.cos(ang + Math.PI / 6), y2 - head * Math.sin(ang + Math.PI / 6));
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // =========================================================================
+    // DEMO 3: SPINNING COIN (BORN'S RULE)
+    // =========================================================================
+    let headsProb = 0.5;
+    let headsCount = 0;
+    let tailsCount = 0;
+
+    function updateCoinOdds() {
+      const hPct = parseInt(document.getElementById('slider-odds').value, 10);
+      const tPct = 100 - hPct;
+      headsProb = hPct / 100;
+      document.getElementById('odds-readout').textContent = `${hPct}% H / ${tPct}% T`;
+    }
+
+    function measureCoin1x() {
+      const isHeads = Math.random() < headsProb;
+      if (isHeads) headsCount++;
+      else tailsCount++;
+
+      const disc = document.getElementById('coin-disc');
+      disc.classList.remove('coin-spinning');
+      disc.style.borderColor = isHeads ? '#0F766E' : '#D97706';
+
+      const face = document.getElementById('coin-face');
+      face.textContent = isHeads ? 'HEADS' : 'TAILS';
+      face.style.color = isHeads ? '#0F766E' : '#D97706';
+
+      document.getElementById('coin-sub').textContent = isHeads ? '|H⟩' : '|T⟩';
+
+      updateCoinBars();
+    }
+
+    function runCoin100x() {
+      for (let i = 0; i < 100; i++) {
+        if (Math.random() < headsProb) headsCount++;
+        else tailsCount++;
+      }
+      updateCoinBars();
+    }
+
+    function resetCoin() {
+      headsCount = 0;
+      tailsCount = 0;
+
+      const disc = document.getElementById('coin-disc');
+      disc.classList.add('coin-spinning');
+      disc.style.borderColor = '#111827';
+
+      const face = document.getElementById('coin-face');
+      face.textContent = 'H | T';
+      face.style.color = '#111827';
+
+      document.getElementById('coin-sub').textContent = 'SPINNING';
+
+      updateCoinBars();
+    }
+
+    function updateCoinBars() {
+      const total = headsCount + tailsCount;
+      const hPct = total > 0 ? (headsCount / total) * 100 : 0;
+      const tPct = total > 0 ? (tailsCount / total) * 100 : 0;
+
+      document.getElementById('coin-total').textContent = total;
+      document.getElementById('count-h').textContent = headsCount;
+      document.getElementById('count-t').textContent = tailsCount;
+
+      document.getElementById('pct-h').textContent = `${hPct.toFixed(1)}%`;
+      document.getElementById('pct-t').textContent = `${tPct.toFixed(1)}%`;
+
+      document.getElementById('bar-h').style.width = `${hPct}%`;
+      document.getElementById('bar-t').style.width = `${tPct}%`;
+    }
+
+    // =========================================================================
+    // INIT
+    // =========================================================================
+    window.addEventListener('resize', resizeWaveCanvas);
+
+    window.onload = function () {
+      renderBoxes();
+      updateWaveSliders();
+      updateCoinOdds();
+      resizeWaveCanvas();
+      drawWaveCanvas();
+    };
+  </script>
+</body>
+</html>
