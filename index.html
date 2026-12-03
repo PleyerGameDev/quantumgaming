@@ -153,8 +153,7 @@
         <!-- Left: Coin & Buttons -->
         <div class="sm:col-span-5 border border-gray-200 rounded-2xl p-6 flex flex-col items-center space-y-6">
           <div id="coin-disc" class="coin-spinning w-36 h-36 rounded-full border-4 border-gray-900 flex flex-col items-center justify-center">
-            <span id="coin-face" class="text-3xl font-bold tracking-tight">H | T</span>
-            <span id="coin-sub" class="font-mono text-xs text-gray-500 mt-1">SPINNING</span>
+            <span id="coin-face" class="text-3xl font-bold tracking-tight">H or T</span>
           </div>
 
           <div class="flex flex-wrap justify-center gap-2 w-full">
@@ -260,11 +259,9 @@
           // Superposition State (20% probability wave in each box)
           btn.className = 'box-superposition h-48 sm:h-56 rounded-2xl border-2 border-gray-200 hover:border-gray-900 bg-white flex flex-col items-center justify-center gap-3 transition-colors cursor-pointer';
           btn.innerHTML = `
-            <span class="font-mono text-xs text-gray-400">BOX ${i + 1}</span>
+            <span class="font-mono text-2xl text-black-400">Box ${i + 1}</span>
             <svg class="w-12 h-6 text-teal-700" viewBox="0 0 60 24" fill="none">
-              <path d="M2 12 Q 16 2, 30 12 T 58 12" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
             </svg>
-            <span class="font-mono text-lg font-semibold text-gray-900">20%</span>
           `;
         } else {
           // Collapsed State
@@ -274,16 +271,14 @@
           if (isParticleHere) {
             btn.className = `h-48 sm:h-56 rounded-2xl border-2 ${isPicked ? 'border-teal-700 bg-teal-50' : 'border-gray-300 bg-gray-50'} flex flex-col items-center justify-center gap-3`;
             btn.innerHTML = `
-              <span class="font-mono text-xs text-gray-500">BOX ${i + 1}</span>
+              <span class="font-mono text-2xl text-black-400">Box ${i + 1}</span>
               <div class="w-8 h-8 rounded-full bg-teal-700"></div>
-              <span class="font-mono text-sm font-semibold text-teal-800">${isPicked ? 'FOUND (100%)' : 'PARTICLE (100%)'}</span>
+              <span class="font-mono text-sm font-semibold text-teal-800">${isPicked ? 'Found' : 'Particle was here 😂'}</span>
             `;
           } else {
             btn.className = `h-48 sm:h-56 rounded-2xl border ${isPicked ? 'border-amber-500 bg-amber-50/50' : 'border-gray-200 bg-white'} flex flex-col items-center justify-center gap-3 opacity-65`;
             btn.innerHTML = `
-              <span class="font-mono text-xs text-gray-400">BOX ${i + 1}</span>
-              <span class="font-mono text-2xl text-gray-300">—</span>
-              <span class="font-mono text-xs text-gray-400">EMPTY (0%)</span>
+              <span class="font-mono text-2xl text-black-400">Box ${i + 1}</span>
             `;
           }
         }
@@ -363,11 +358,6 @@
         wCtx.lineTo(w - 24, midY);
         wCtx.stroke();
 
-        // Minimal corner labels
-        wCtx.fillStyle = '#6B7280';
-        wCtx.font = '12px "JetBrains Mono", monospace';
-        wCtx.fillText('POSITION (Δx)', 20, 26);
-        wCtx.fillText('MOMENTUM SPREAD (Δp)', 20, h - 18);
 
         if (planckScale < 12) {
           // Classical Particle
